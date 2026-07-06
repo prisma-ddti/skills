@@ -1,0 +1,4 @@
+interface:
+  display_name: "DSpace v6 API Dev"
+  short_description: "DSpace 6 REST API reference"
+  default_prompt: "Use $dspace-v6-api-dev to implement or debug integration against the DSpace 6 REST API."

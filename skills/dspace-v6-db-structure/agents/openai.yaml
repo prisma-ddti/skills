@@ -1,0 +1,4 @@
+interface:
+  display_name: "DSpace v6 DB Structure"
+  short_description: "DSpace 6 database schema guide"
+  default_prompt: "Use $dspace-v6-db-structure to explain or trace the DSpace 6 database structure from the schema diagram and related references."

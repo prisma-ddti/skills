@@ -9,13 +9,14 @@
 | Legacy    | DSpace 6 support ended July 1, 2023                  |
 | Version   | 6.x only — not applicable to DSpace 7+ `/server/api` |
 
-| Concern     | Rule                                                                                     |
-| ----------- | ---------------------------------------------------------------------------------------- |
-| Pagination  | `limit` + `offset` on list endpoints. Defaults: `offset=0`, `limit=100`.                 |
-| Total count | Not available in paginated responses.                                                    |
-| Expands     | `?expand=parentCollection,bitstreams` for targeted; `?expand=all` for inspection only.   |
-| Writes      | Send object body matching the endpoint's documented type.                                |
-| Local SSL   | Comment out `security-constraint` in `web.xml` for localhost only. Production keeps SSL. |
+| Concern     | Rule                                                                                                                                                                                                                                |
+| ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Pagination  | `limit` + `offset` on list endpoints. Defaults: `offset=0`, `limit=100`.                                                                                                                                                            |
+| Total count | Not available — no `X-Total-Count`/`Link`/`Content-Range` header.                                                                                                                                                                   |
+| Identifiers | Content objects (community/collection/item/bitstream) are addressed by `uuid` (RFC 4122 string). `{id}` in the tables below = that uuid. Resolve by handle via `/handle/{prefix}/{suffix}`. Registry schema/field ids stay integer. |
+| Expands     | `?expand=parentCollection,bitstreams` for targeted; `?expand=all` for inspection only.                                                                                                                                              |
+| Writes      | Send object body matching the endpoint's documented type.                                                                                                                                                                           |
+| Local SSL   | Comment out `security-constraint` in `web.xml` for localhost only. Production keeps SSL.                                                                                                                                            |
 
 ## Authentication
 
@@ -136,7 +137,7 @@ curl -X POST --cookie "JSESSIONID=..." --data-binary @paper.pdf \
 
 | Field            | Type           | Note                                                              |
 | ---------------- | -------------- | ----------------------------------------------------------------- |
-| id               | int            |                                                                   |
+| uuid             | string (UUID)  | RFC 4122; addresses the object in REST paths                      |
 | name             | string         |                                                                   |
 | handle           | string         |                                                                   |
 | type             | string         | `"community"`                                                     |
@@ -156,7 +157,7 @@ curl -X POST --cookie "JSESSIONID=..." --data-binary @paper.pdf \
 
 | Field               | Type           | Note                                                                        |
 | ------------------- | -------------- | --------------------------------------------------------------------------- |
-| id                  | int            |                                                                             |
+| uuid                | string (UUID)  | RFC 4122; addresses the object in REST paths                                |
 | name                | string         |                                                                             |
 | handle              | string         |                                                                             |
 | type                | string         | `"collection"`                                                              |
@@ -177,7 +178,7 @@ curl -X POST --cookie "JSESSIONID=..." --data-binary @paper.pdf \
 
 | Field                | Type              | Note                                                                                               |
 | -------------------- | ----------------- | -------------------------------------------------------------------------------------------------- |
-| id                   | int               |                                                                                                    |
+| uuid                 | string (UUID)     | RFC 4122; addresses the object in REST paths                                                       |
 | name                 | string            |                                                                                                    |
 | handle               | string            |                                                                                                    |
 | type                 | string            | `"item"`                                                                                           |
@@ -195,7 +196,7 @@ curl -X POST --cookie "JSESSIONID=..." --data-binary @paper.pdf \
 
 | Field        | Type                  | Note                           |
 | ------------ | --------------------- | ------------------------------ |
-| id           | int                   |                                |
+| uuid         | string (UUID)         | RFC 4122; addresses the object |
 | name         | string                |                                |
 | handle       | null                  | Always null for bitstreams     |
 | type         | string                | `"bitstream"`                  |
@@ -216,7 +217,7 @@ curl -X POST --cookie "JSESSIONID=..." --data-binary @paper.pdf \
 
 **ResourcePolicy**: `{ id, action, epersonId, groupId, resourceId, resourceType, rpDescription, rpName, rpType, startDate, endDate }` — `rpType` values include `TYPE_INHERITED`.
 
-**MetadataEntry**: `{ key, value, language }` — `key` uses dotted notation (`dc.description.abstract`). `language` is nullable.
+**MetadataEntry**: write shape `{ key, value, language }`; read shape also returns `{ schema, element, qualifier }` (e.g. `dc` / `contributor` / `author`). `key` uses dotted notation (`dc.description.abstract`). `language` may be `""` or null.
 
 **Schema**: `{ namespace, prefix }`
 
@@ -224,4 +225,4 @@ curl -X POST --cookie "JSESSIONID=..." --data-binary @paper.pdf \
 
 **User**: `{ email, password }`
 
-**Status**: `{ okay, authenticated, email, fullname, token }` — `token` field appears in responses but 6.x uses `JSESSIONID` cookie auth, not token-based.
+**Status**: `{ okay, authenticated, email, fullname, sourceVersion, apiVersion }` — 6.x returns `sourceVersion` (e.g. `"6.3"`) and `apiVersion` (`"6"`), with no `token` field. Auth is `JSESSIONID` cookie-based; older docs that list a `token` field predate this.

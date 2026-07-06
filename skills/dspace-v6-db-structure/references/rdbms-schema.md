@@ -1,40 +1,43 @@
 # DSpace 6.x RDBMS Schema Map
 
-Migration source: `https://github.com/DSpace/DSpace/tree/dspace-6_x/dspace-api/src/main/resources/org/dspace/storage/rdbms/sqlmigration/postgres`
+Migration source: [DSpace 6.x PostgreSQL migrations](https://github.com/DSpace/DSpace/tree/dspace-6_x/dspace-api/src/main/resources/org/dspace/storage/rdbms/sqlmigration/postgres)
 
 ## Schema Backbone
 
-| Concern                | Tables                                                                             | Notes                                                                |
-| ---------------------- | ---------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
-| Repository identity    | `dspaceobject`                                                                     | Central UUID table connecting repository object families.            |
-| Hierarchy joins        | `community2community`, `community2collection`, `collection2item`                   | Structural links for site, community, collection, and item placement |
-| File packaging         | `item2bundle`, `bundle`, `bundle2bitstream`, `bitstream`                           | Storage path from repository item to file objects.                   |
-| Metadata normalization | `metadataschemaregistry`, `metadatafieldregistry`, `metadatavalue`                 | Schema, field, and value layers.                                     |
-| Access and identity    | `eperson`, `epersongroup`, `epersongroup2eperson`, `group2group`, `resourcepolicy` | Authentication, grouping, and policy enforcement.                    |
-| External identifiers   | `handle`, `doi`                                                                    | Separate identifier tables pointing to repository resources.         |
+| Concern                | Tables                                                                                                            | Notes                                                                                                                                        |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| Repository identity    | `dspaceobject`                                                                                                    | Parent UUID table. Subtypes sharing its `uuid`: `site`, `community`, `collection`, `item`, `bundle`, `bitstream`, `eperson`, `epersongroup`. |
+| Hierarchy joins        | `community2community`, `community2collection`, `collection2item`                                                  | Structural links for site, community, collection, and item placement                                                                         |
+| File packaging         | `item2bundle`, `bundle`, `bundle2bitstream`, `bitstream`                                                          | Storage path from repository item to file objects.                                                                                           |
+| Metadata normalization | `metadataschemaregistry`, `metadatafieldregistry`, `metadatavalue`                                                | Schema, field, and value layers.                                                                                                             |
+| Access and identity    | `eperson`, `epersongroup`, `epersongroup2eperson`, `group2group`, `group2groupcache`, `resourcepolicy`            | Authentication, grouping, and policy enforcement. `group2groupcache` flattens the group-membership tree.                                     |
+| External identifiers   | `handle`, `doi`                                                                                                   | Separate identifier tables pointing to repository resources.                                                                                 |
+| Item process overlays  | `workspaceitem`, `workflowitem`, `tasklistitem`, `requestitem`, `versionitem`, `versionhistory`, `harvested_item` | Submission, original workflow, request-a-copy, versioning, and OAI harvest state attached to `item`.                                         |
+| Operational            | `schema_version`, `webapp`                                                                                        | Flyway migration log and registered web applications; standalone, no object-graph foreign keys.                                              |
 
 ## Object-to-Table Mapping
 
-| Repository concept | Primary tables               | Supporting tables                                                                                                                                | Notes                                                          |
-| ------------------ | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------- |
-| Site               | `site`                       | `community2community`, `community2collection`                                                                                                    | Root repository structure.                                     |
-| Community          | `community`, `dspaceobject`  | `community2community`, `community2collection`, `bitstream`                                                                                       | Community hierarchy and logo/file references.                  |
-| Collection         | `collection`, `dspaceobject` | `community2collection`, `collection2item`, `subscription`, `harvested_collection`                                                                | Bridges hierarchy, workflow, and harvest configuration.        |
-| Item               | `item`, `dspaceobject`       | `collection2item`, `item2bundle`, `workspaceitem`, `requestitem`, `workflowitem`, `versionitem`, `metadatavalue`                                 | Connects outward to workflow, files, and metadata.             |
-| Bundle             | `bundle`                     | `item2bundle`, `bundle2bitstream`                                                                                                                | Packages one or more bitstreams under an item.                 |
-| Bitstream          | `bitstream`                  | `bundle2bitstream`, `bitstreamformatregistry`, `fileextension`, `resourcepolicy`, `checksum_history`, `checksum_results`, `most_recent_checksum` | File objects, format info, policies, and checksum tracking.    |
-| Metadata value     | `metadatavalue`              | `metadatafieldregistry`, `metadataschemaregistry`, `dspaceobject`                                                                                | Values attach to repository objects through registered fields. |
-| User/group         | `eperson`, `epersongroup`    | `epersongroup2eperson`, `group2group`, `registrationdata`, `subscription`, `epersongroup2workspaceitem`                                          | Access, subscriptions, and workflow roles.                     |
-| Policy             | `resourcepolicy`             | `eperson`, `epersongroup`, `dspaceobject`, `bitstream`                                                                                           | Governs visibility and actions for objects and files.          |
-| Identifier         | `handle`, `doi`              | `dspaceobject`                                                                                                                                   | Resolves external names to internal resources.                 |
+| Repository concept | Primary tables               | Supporting tables                                                                                                                                                    | Notes                                                                                                                          |
+| ------------------ | ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| Site               | `site`                       | `community2community`, `community2collection`                                                                                                                        | Root repository structure.                                                                                                     |
+| Community          | `community`, `dspaceobject`  | `community2community`, `community2collection`, `bitstream`                                                                                                           | Community hierarchy and logo/file references.                                                                                  |
+| Collection         | `collection`, `dspaceobject` | `community2collection`, `collection2item`, `subscription`, `harvested_collection`                                                                                    | Bridges hierarchy, workflow, and harvest configuration.                                                                        |
+| Item               | `item`, `dspaceobject`       | `collection2item`, `item2bundle`, `workspaceitem`, `workflowitem`, `tasklistitem`, `requestitem`, `versionitem`, `versionhistory`, `harvested_item`, `metadatavalue` | Connects outward to workflow, files, and metadata.                                                                             |
+| Bundle             | `bundle`                     | `item2bundle`, `bundle2bitstream`                                                                                                                                    | Packages one or more bitstreams under an item.                                                                                 |
+| Bitstream          | `bitstream`                  | `bundle2bitstream`, `bitstreamformatregistry`, `fileextension`, `resourcepolicy`, `checksum_history`, `checksum_results`, `most_recent_checksum`                     | File objects, format info, policies, and checksum tracking.                                                                    |
+| Metadata value     | `metadatavalue`              | `metadatafieldregistry`, `metadataschemaregistry`, `dspaceobject`                                                                                                    | Values attach to repository objects through registered fields.                                                                 |
+| User/group         | `eperson`, `epersongroup`    | `epersongroup2eperson`, `group2group`, `group2groupcache`, `registrationdata`, `subscription`, `epersongroup2workspaceitem`                                          | Access, subscriptions, and workflow roles.                                                                                     |
+| Policy             | `resourcepolicy`             | `eperson`, `epersongroup`, `dspaceobject`                                                                                                                            | Targets any object-family member (community through bitstream) via `dspace_object`; subject is an `eperson` or `epersongroup`. |
+| Identifier         | `handle`, `doi`              | `dspaceobject`                                                                                                                                                       | Resolves external names to internal resources.                                                                                 |
 
 ## Join Paths
 
 1. **Hierarchy**: `community2community` and `community2collection` define tree structure; `collection2item` places items under collections.
 2. **File**: `item` -> `item2bundle` -> `bundle` -> `bundle2bitstream` -> `bitstream`
 3. **Metadata**: `dspaceobject` -> `metadatavalue` -> `metadatafieldregistry` -> `metadataschemaregistry`
-4. **Access**: `resourcepolicy` -> `eperson` / `epersongroup` -> `group2group` / `epersongroup2eperson`
-5. **Identifier**: `handle` / `doi` -> repository resource referenced in the identifier row
+4. **Access**: `resourcepolicy.dspace_object` -> `dspaceobject` (target); `resourcepolicy` -> `eperson` / `epersongroup` -> `group2group` / `epersongroup2eperson` (subject)
+5. **Identifier**: `handle.resource_id` / `doi.dspace_object` -> the repository resource referenced in the identifier row
+6. **Workflow**: `item` -> `workspaceitem` (in-progress submission) -> `workflowitem` -> `tasklistitem`; `collection.workflow_step_1..3` name the approver `epersongroup`s
 
 ## Tracing Rules
 

@@ -10,7 +10,7 @@ description: DSpace 6.x database structure reference for reading, documenting, t
 - Confirm the target is DSpace 6 relational schema, not DSpace 7+.
 - Read [references/rdbms-schema.md](references/rdbms-schema.md) before explaining table purpose, joins, or object storage.
 - Use `dspace-v6-api-dev` instead when the task is about `/rest` API behavior.
-- Treat the schema diagram (`assets/rdbms-dspace6.png`) as the primary source for table grouping and relationships.
+- Treat the schema diagram ([assets/rdbms-dspace6.png](assets/rdbms-dspace6.png)) as the primary source for table grouping and relationships.
 
 ## Working Rules
 
@@ -25,5 +25,5 @@ description: DSpace 6.x database structure reference for reading, documenting, t
 
 ## Bundled Resources
 
-- `references/rdbms-schema.md`: Schema backbone, object-to-table mapping, join paths, and migration landmarks.
-- `assets/rdbms-dspace6.png`: DSpace 6 schema diagram.
+- [references/rdbms-schema.md](references/rdbms-schema.md): Schema backbone, object-to-table mapping, join paths, and migration landmarks.
+- [assets/rdbms-dspace6.png](assets/rdbms-dspace6.png): DSpace 6 schema diagram.
