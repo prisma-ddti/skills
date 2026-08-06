@@ -1,6 +1,6 @@
 ---
 name: tf-u-talking-about
-description: Restate the last message. No jargon, plain speech, simpler and more concise, like one human talking to another. Starts and ends on substance. Manual only, invoke with /tf-u-talking-about.
+description: Rewrite the previous answer in plain language when it did not land.
 disable-model-invocation: true
 ---
 
