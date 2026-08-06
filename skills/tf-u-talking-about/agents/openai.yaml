@@ -1,0 +1,6 @@
+interface:
+  display_name: "TF U Talking About"
+  short_description: "Restate the last message in plain language"
+  default_prompt: "Use $tf-u-talking-about to restate the previous message in plain language, without jargon and without losing any fact."
+policy:
+  allow_implicit_invocation: false
