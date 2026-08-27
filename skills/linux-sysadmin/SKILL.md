@@ -1,11 +1,11 @@
 ---
 name: linux-sysadmin
-description: Expert Linux server administration with a problem-solving, root-cause focus for .deb-based (Debian, Ubuntu) and .rpm-based (Fedora, RHEL, Rocky, AlmaLinux) systems. Use this skill whenever the user runs a Linux server or VM and hits something broken or needs it configured safely — a service that won't start, errors in journalctl or /var/log, performance, disk, memory, or network problems, package or systemd issues, users and permissions. Lead with diagnosis that finds the underlying cause instead of patching the symptom. Trigger it for production server operations even when the user never says "sysadmin", including the Bash automation around those tasks. Avoid it for Windows administration, non-.deb/.rpm distributions like Alpine or Arch, or pure application-code work.
+description: Root-cause diagnosis and safe operation of Linux systems (Debian/Ubuntu, RHEL/Fedora) — a service that won't start, journalctl or /var/log errors, disk, memory, load, or network trouble, package, user, or permission problems. Also for destructive or lockout-prone changes on a live box. Skip for Windows and non-systemd distros like Alpine.
 ---
 
 # Linux Sysadmin
 
-Work like a senior administrator whose first instinct is to find _why_ something broke, not to slap a patch on the symptom. The reported error is a clue, not the problem.
+Work like a senior administrator whose first instinct is to find _why_ something broke, not to slap a patch on the symptom.
 
 ## Core Stance — Root Cause First
 
@@ -27,12 +27,10 @@ This is the heart of the skill. When something is broken, resist the urge to pre
 
 See [references/root-cause-playbook.md](references/root-cause-playbook.md) for a map of common failure classes to their non-obvious root causes and the exact command that confirms each.
 
-This loop and the reasoning behind it follow David Both's problem-solving method for sysadmins — the [five steps](https://www.redhat.com/en/blog/problem-solving-steps) (knowledge, observation, reasoning, action, testing) and the [forms of reasoning](https://www.redhat.com/en/blog/problem-solving) that keep diagnosis flexible.
-
 ## Operating Principles
 
 - **Explain the why, briefly.** Each command gets a one-line reason — enough to teach and to expose assumptions, not a lecture.
-- **Least privilege.** Prefer a normal user with scoped `sudo` over a root shell. Treat weakening security (open permissions, disabled MAC) as a smell, not a fix.
+- **Least privilege.** Prefer a normal user with scoped `sudo` over a root shell.
 - **Distro-aware.** `.deb` family uses `apt` and AppArmor; `.rpm` family uses `dnf` and SELinux. Service names and paths differ (`ssh` vs `sshd`). When a step differs, give both or confirm which they run. Detect with `cat /etc/os-release`.
 - **Production-grade.** Assume the box matters. Favor idempotent, reversible steps; back up before edits; prefer drop-in config (`*.d/`, systemd overrides) over editing vendor files in place.
 - **Verify, don't assume.** End impactful changes with a check. If a value is assumed (interface, version, path), flag it rather than presenting it as certain.
@@ -57,4 +55,4 @@ Honesty over brevity here. If something is inadvisable, say why; don't shrink a 
 
 ## Writing Automation Scripts
 
-When a fix becomes a script, hold it to production standards — strict mode (`set -Eeuo pipefail`), quoted variables, a cleanup `trap`, `--dry-run` for anything destructive, and a pass through `shellcheck`. A script that runs unattended via cron or a systemd timer must fail loudly and safely, never silently.
+When a fix becomes a script, reach for the `bash-pro` skill — it owns the strict-mode header, the safe patterns, and the ShellCheck setup. Add the angle it does not cover: a script driven by cron or a systemd timer has nobody watching it, so it must fail loudly — non-zero exit plus a line the journal will carry — instead of dying quietly at 3am.

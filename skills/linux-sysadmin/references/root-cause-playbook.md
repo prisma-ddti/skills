@@ -69,7 +69,7 @@ Relaxing `ProtectSystem` entirely also "works", but throws away the hardening; `
 
 ## High load / slow box
 
-Distinguish _what kind_ of busy before optimizing anything:
+Distinguish _what kind_ of busy before optimizing anything (`pidstat`/`iostat` come from the `sysstat` package, not installed by default on minimal servers):
 
 | `uptime` load high + ... | Root cause class                                                     | Confirm                                     |
 | ------------------------ | -------------------------------------------------------------------- | ------------------------------------------- |
@@ -114,7 +114,7 @@ When something worked yesterday and not today, the cause is usually a change, no
 
 ```bash
 journalctl --since "yesterday" -p warning      # what the system logged around the break
-grep -rl '.' /etc --include='*' -newermt '-2 days' 2>/dev/null   # config files edited recently
+sudo find /etc -type f -newermt '-2 days' 2>/dev/null   # config files edited recently
 rpm -qa --last | head     # (.rpm) recently installed/updated packages
 zcat -f /var/log/apt/history.log* | grep -A1 'Start-Date' | tail   # (.deb) recent apt actions
 ```
