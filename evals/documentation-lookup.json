@@ -1,0 +1,11 @@
+[
+	{ "query": "Gimana cara setup Tailwind v4 di Vite?", "should_trigger": true },
+	{ "query": "What is the current API for prisma migrate deploy?", "should_trigger": true },
+	{ "query": "Apa yang berubah di React Router v7 dibanding v6?", "should_trigger": true },
+	{
+		"query": "Kenapa fungsi ini return undefined padahal sudah saya isi?",
+		"should_trigger": false
+	},
+	{ "query": "Refactor fungsi ini biar lebih pendek", "should_trigger": false },
+	{ "query": "Tulis regex untuk validasi alamat email", "should_trigger": false }
+]

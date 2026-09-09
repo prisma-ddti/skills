@@ -1,0 +1,11 @@
+[
+	{ "query": "Tabel apa yang menyimpan data peminjaman di SLiMS 9?", "should_trigger": true },
+	{ "query": "Bagaimana relasi tabel biblio dan item di SLiMS?", "should_trigger": true },
+	{
+		"query": "Query untuk menampilkan anggota SLiMS yang punya denda belum lunas",
+		"should_trigger": true
+	},
+	{ "query": "Cara memasang SLiMS 9 di server Ubuntu", "should_trigger": false },
+	{ "query": "Struktur tabel metadata di DSpace 6 seperti apa?", "should_trigger": false },
+	{ "query": "Bagaimana cara backup database MySQL?", "should_trigger": false }
+]

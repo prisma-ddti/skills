@@ -1,0 +1,11 @@
+[
+	{ "query": "Review komponen modal ini, sudah aksesibel belum?", "should_trigger": true },
+	{ "query": "Kontras teks #777777 di atas putih cukup untuk WCAG AA?", "should_trigger": true },
+	{
+		"query": "Buatkan form login dengan label dan pesan error yang benar",
+		"should_trigger": true
+	},
+	{ "query": "Buat animasi hover pakai CSS transition", "should_trigger": false },
+	{ "query": "Kenapa useEffect saya jalan dua kali di React?", "should_trigger": false },
+	{ "query": "Optimalkan LCP halaman ini biar lebih cepat", "should_trigger": false }
+]

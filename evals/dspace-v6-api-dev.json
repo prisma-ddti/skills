@@ -1,0 +1,20 @@
+[
+	{
+		"query": "Bagaimana cara ambil daftar item sebuah collection lewat REST DSpace 6?",
+		"should_trigger": true
+	},
+	{
+		"query": "POST /rest/login DSpace saya selalu balik 401, JSESSIONID-nya kenapa?",
+		"should_trigger": true
+	},
+	{
+		"query": "Buatkan script untuk mengunduh semua bitstream dari satu item DSpace",
+		"should_trigger": true
+	},
+	{
+		"query": "Tabel apa yang menyimpan relasi item dan bundle di database DSpace?",
+		"should_trigger": false
+	},
+	{ "query": "Langkah migrasi dari DSpace 6 ke DSpace 7", "should_trigger": false },
+	{ "query": "Jelaskan bedanya REST dan GraphQL", "should_trigger": false }
+]

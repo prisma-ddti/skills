@@ -1,0 +1,14 @@
+[
+	{
+		"query": "nginx gagal start setelah reboot, journalctl bilang bind() failed",
+		"should_trigger": true
+	},
+	{
+		"query": "Partisi / penuh 100% di server produksi, gimana cari penyebabnya?",
+		"should_trigger": true
+	},
+	{ "query": "Load average 20 tapi CPU idle, ada apa ini?", "should_trigger": true },
+	{ "query": "Bagaimana cara memasang paket di Alpine Linux?", "should_trigger": false },
+	{ "query": "Kenapa unit test saya gagal di GitHub Actions?", "should_trigger": false },
+	{ "query": "Tulis fungsi Python untuk membaca file CSV", "should_trigger": false }
+]

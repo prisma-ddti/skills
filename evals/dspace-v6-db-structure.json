@@ -1,0 +1,20 @@
+[
+	{
+		"query": "Tabel mana yang menyimpan metadata judul item di DSpace 6?",
+		"should_trigger": true
+	},
+	{
+		"query": "Jelaskan relasi community, collection, dan item pada skema DSpace",
+		"should_trigger": true
+	},
+	{
+		"query": "Query SQL untuk menghitung jumlah bitstream per collection di DSpace",
+		"should_trigger": true
+	},
+	{
+		"query": "Endpoint REST mana yang dipakai untuk membuat collection baru di DSpace 6?",
+		"should_trigger": false
+	},
+	{ "query": "Bagaimana struktur tabel biblio di SLiMS 9?", "should_trigger": false },
+	{ "query": "PostgreSQL saya lambat, bagaimana cara tuning-nya?", "should_trigger": false }
+]
