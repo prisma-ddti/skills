@@ -1,6 +1,6 @@
 # Root-Cause Playbook
 
-This is not a command tutorial — it is a map from a surface symptom to the _non-obvious_ root causes that actually produce it, with the single command that confirms each. Work top to bottom; the cheap discriminating check comes first.
+A map from a surface symptom to the _non-obvious_ root causes behind it, with the command that confirms each. In every table, the cheapest discriminating check comes first.
 
 ## "Disk is full" but the numbers don't add up
 
@@ -33,8 +33,8 @@ journalctl -b | grep -iE 'avc|apparmor|denied'   # the denial, with the path/por
 ```
 
 - **.rpm / SELinux** — common with a non-default port or path. Fix the label/policy, don't disable enforcement:
-  - Custom SSH/web port: `sudo semanage port -a -t <type> -p tcp <port>`
-  - Wrong file context after moving files in: `sudo restorecon -Rv /path`
+    - Custom SSH/web port: `sudo semanage port -a -t <type> -p tcp <port>`
+    - Wrong file context after moving files in: `sudo restorecon -Rv /path`
 - **.deb / AppArmor** — `sudo aa-status`; adjust the profile under `/etc/apparmor.d/`, reload with `apparmor_parser -r`.
 
 Disabling SELinux/AppArmor "to make it work" hides the real misconfiguration and is the classic symptom-patch to call out.
@@ -66,6 +66,23 @@ sudo systemctl daemon-reload && sudo systemctl restart <unit>
 ```
 
 Relaxing `ProtectSystem` entirely also "works", but throws away the hardening; `ReadWritePaths=` keeps it and grants only the exception actually needed — the minimal reversible fix.
+
+## SSH: `sshd` won't start, or a valid key is refused
+
+Test config with `sudo sshd -t`, and keep the current session open until a second login works. A custom port on .rpm needs an SELinux label, as in the MAC section above.
+
+| Symptom                                                    | Root cause                                                                              | Confirm                                                                    |
+| ---------------------------------------------------------- | --------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| `Missing privilege separation directory: /run/sshd`        | `sshd` ran outside its unit, and only the unit creates that tmpfs directory             | `ls -ld /run/sshd` ; `systemctl is-active ssh.socket ssh.service`          |
+| New `Port` ignored, or `Address already in use` on port 22 | `ssh.socket` owns the listening port, not `sshd_config`                                 | `ss -tlnp \| grep ':22'` shows `systemd` as the holder                     |
+| `Permission denied (publickey)` with the correct key       | `StrictModes` ignores keys when the home dir or `~/.ssh` is writable by group or others | `journalctl -u ssh -u sshd \| grep -i 'bad ownership'` ; `ls -ld ~ ~/.ssh` |
+| Same refusal on .rpm, modes correct                        | Wrong SELinux label on a copied-in `~/.ssh`                                             | `ls -Z ~/.ssh`                                                             |
+
+**`/run/sshd`** is .deb only; .rpm uses `/usr/share/empty.sshd`. The unit's `RuntimeDirectory=sshd` creates it at start and removes it at stop, so the error hits `sshd -t` after the service stopped, a container without systemd, and `ssh.socket` hosts (Ubuntu 22.10+) before the first connection since boot. For a one-off test, `sudo install -d -m 0755 /run/sshd` is right, since reboot clears it. In a container, create it in the entrypoint. A boot-time `mkdir` hides why `sshd` runs outside its unit.
+
+**Port under `ssh.socket`.** Ubuntu 24.04 reads `Port` and `ListenAddress` on unit reload: `sudo systemctl daemon-reload && sudo systemctl restart ssh.socket`. On 22.10 to 23.10, set `ListenStream=` in a `ssh.socket` drop-in. Restarting `ssh.service` alone keeps the old port.
+
+**Key modes.** `chmod go-w ~ && chmod 700 ~/.ssh && chmod 600 ~/.ssh/authorized_keys`, plus `restorecon -Rv ~/.ssh` on .rpm. Keep `StrictModes` on: it stops anyone who can write to the home dir from planting a key.
 
 ## High load / slow box
 
