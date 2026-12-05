@@ -30,8 +30,7 @@ The runner prints the results as JSON, one block per skill.
 
 ## Notes
 
-A skill that runs on demand only has no eval set.
-`tf-u-talking-about` sets `disable-model-invocation: true`, so it has no automatic triggering to measure.
+A skill that sets `disable-model-invocation: true` runs on demand only, so it has no eval set.
 
 The negative cases are near misses on purpose.
 One eval set asks a DSpace database question against the DSpace API skill, and another asks an Alpine question against the Linux skill.
