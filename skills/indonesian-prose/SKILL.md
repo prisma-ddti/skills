@@ -1,6 +1,6 @@
 ---
 name: indonesian-prose
-description: Write, revise, or proofread Indonesian prose that is baik dan benar — natural Indonesian sentence structure, EYD V spelling and word joining, and KBBI standard forms. Use when composing Indonesian text of any substance (a doc, README, report, announcement, user-facing copy), when checking or repairing Indonesian someone else wrote, when Indonesian reads stiff or word-for-word translated from English, when a form's correctness is in question (analisa vs analisis, kerja sama vs kerjasama, di mana as a connector), and when Indonesian affixes meet English technical terms (di-deploy, commit-nya, API-nya). Also use when the user flags an Indonesian mistake in your own output.
+description: Write, revise, or proofread Indonesian that is natural and correct — native sentence structure, EYD V spelling and word joining, and KBBI standard forms. Use when writing Indonesian of any substance, when fixing Indonesian (yours or someone else's) that reads stiff or translated from English, when a word form is in doubt (`analisa` vs `analisis`, `kerja sama` vs `kerjasama`, `di mana` as a connector), or when Indonesian affixes meet English terms (`di-deploy`, `API-nya`).
 ---
 
 # Indonesian Prose
