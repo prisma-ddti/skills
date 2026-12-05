@@ -2,7 +2,7 @@
 """Deterministic linter for the mechanical rules of the academic-prose skill.
 
 Hard findings (exit 1): stock AI phrases, filler transitions, hyperbole,
-em/en dashes, clause-joining semicolons, and, with --compare, any number
+em/en dashes, semicolons, colons, and, with --compare, any number
 that disappears or appears between the original and the revision.
 Advisory findings (never fail): formulaic contrast, vague declaratives,
 unbacked superlatives, over-claiming verbs, empty intensifiers, two
@@ -35,7 +35,7 @@ HARD = [
             r"|seiring (?:dengan )?(?:pesatnya |berkembangnya )?perkembangan|dewasa ini)\b",
             I,
         ),
-        "Stock AI phrase (Prohibition 1). Delete it and state the point directly.",
+        "Stock AI phrase (Pattern 1). Delete it and state the point directly.",
     ),
     (
         "filler-transition",
@@ -44,22 +44,27 @@ HARD = [
             r"|sehubungan dengan hal tersebut di atas|adapun mengenai hal dimaksud)\b",
             I,
         ),
-        "Filler transition (Prohibition 5). Cut it or use a conjunction that encodes the real relation.",
+        "Filler transition (Pattern 5). Cut it or use a conjunction that encodes the real relation.",
     ),
     (
         "hyperbole",
         re.compile(r"\b(?:sangat luar biasa|gemilang|revolusioner|tiada tara)\b", I),
-        "Marketing language (Prohibition 4). Replace with the figure that earns the claim.",
+        "Marketing language (Pattern 4). Replace with the figure that earns the claim.",
     ),
     (
         "dash",
         re.compile(r"[—–]"),
-        "Em/en dash (Prohibition 7). Use a comma, a conjunction, or a full stop.",
+        "Em/en dash (Pattern 7). Use a comma, a conjunction, or a full stop.",
     ),
     (
         "semicolon",
         re.compile(r";"),
-        "Clause-joining semicolon (Prohibition 7). Split into two sentences.",
+        "Semicolon (Pattern 7). Split into two sentences.",
+    ),
+    (
+        "colon",
+        re.compile(r":"),
+        "Colon (Pattern 7). Split into two sentences or name the items in the sentence itself.",
     ),
 ]
 
@@ -67,7 +72,7 @@ ADVISORY = [
     (
         "formulaic-contrast",
         re.compile(r"\b(?:(?:bukan|tidak) (?:hanya|sekadar|saja)|melainkan)\b", I),
-        "Contrast template (Prohibition 8). Keep only if it corrects a real assumption.",
+        "Contrast template (Pattern 8). Keep only if it corrects a real assumption.",
     ),
     (
         "vague-declarative",
@@ -76,17 +81,17 @@ ADVISORY = [
             r"|(?:meningkat|menurun) (?:secara )?signifikan)\b",
             I,
         ),
-        "Vague declarative (Prohibition 9). Name the impact with a number.",
+        "Vague declarative (Pattern 9). Name the impact with a number.",
     ),
     (
         "superlative",
         re.compile(r"\b(?:terbaik|terdepan|paling unggul)\b", I),
-        "Superlative (Prohibition 4). Keep only with comparative data.",
+        "Superlative (Pattern 4). Keep only with comparative data.",
     ),
     (
         "overclaim",
         re.compile(r"\b(?:membuktikan|terbukti|menjamin|dijamin)\b", I),
-        "Verb stronger than descriptive evidence (Prohibition 10). Use 'menunjukkan' unless a test or audit establishes it.",
+        "Verb stronger than descriptive evidence (Pattern 10). Use 'menunjukkan' unless a test or audit establishes it.",
     ),
     (
         "empty-intensifier",
@@ -96,7 +101,7 @@ ADVISORY = [
             r"|(?:cukup|relatif|agak) (?:baik|tinggi|rendah|besar|kecil|banyak|memadai|efektif|signifikan))\b",
             I,
         ),
-        "Empty intensifier (Prohibition 11). Give the count, the list, or the figure.",
+        "Empty intensifier (Pattern 11). Give the count, the list, or the figure.",
     ),
 ]
 
@@ -150,7 +155,7 @@ def lint(text):
                         "passive-run",
                         "advisory",
                         s[:60],
-                        "Four consecutive passive sentences (Prohibition 6). Make one active.",
+                        "Four consecutive passive sentences (Pattern 6). Make one active.",
                     )
                 )
 
@@ -204,14 +209,14 @@ def number_diff(original, revision):
 
 
 def selftest():
-    skill = (Path(__file__).resolve().parent.parent / "SKILL.md").read_text()
-    examples = re.findall(r'^### (Bad|Good)[^\n]*\n\n"(.+?)"$', skill, re.M | re.S)
+    path = Path(__file__).resolve().parent.parent / "references" / "examples.md"
+    examples = re.findall(r'^(Before|After): "(.+?)"$', path.read_text(), re.M)
     assert (
         len(examples) >= 8
-    ), f"expected 8+ examples in SKILL.md, found {len(examples)}"
+    ), f"expected 8+ examples in {path.name}, found {len(examples)}"
     for kind, body in examples:
         found = lint(body)
-        if kind == "Good":
+        if kind == "After":
             assert not found, f"Good example flagged: {found}"
         elif not body.startswith("Perpustakaan menambah 12"):
             assert found, f"Bad example not flagged: {body[:60]}"
@@ -225,6 +230,9 @@ def selftest():
             "dash",
             "semicolon",
         ],
+        "Tiga faktor mendorong kenaikan ini: fasilitas dan jam layanan.": ["colon"],
+        "Rapat dimulai pukul 08:00.": ["colon"],
+        "| Nomor: 12/SK/2024 |": [],
         "Laporan SPMI diserahkan.": ["abbreviation"],
         "Seiring dengan pesatnya perkembangan teknologi, layanan berubah.": [
             "ai-phrase"
@@ -250,7 +258,7 @@ def selftest():
         ["84,3"],
         ["84"],
     )
-    print(f"selftest ok: {len(examples)} SKILL.md examples, {len(cases) + 2} cases")
+    print(f"selftest ok: {len(examples)} examples.md examples, {len(cases) + 2} cases")
 
 
 def main(argv):
@@ -268,7 +276,7 @@ def main(argv):
         ):
             if nums:
                 print(
-                    f"{argv[2]}: [hard] number-changed: {label}: {', '.join(nums)}. Numbers must stay verbatim (Output Rules)."
+                    f"{argv[2]}: [hard] number-changed: {label}: {', '.join(nums)}. Numbers must stay verbatim (Output rules)."
                 )
         return 1 if missing or added or any(f[2] == "hard" for f in findings) else 0
     sources = [(p, Path(p).read_text()) for p in argv] or [("stdin", sys.stdin.read())]
